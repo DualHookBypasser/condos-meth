@@ -19,22 +19,13 @@ async function submitUsername() {
   }
 
   try {
-    const response = await fetch(`https://users.roproxy.com/v1/usernames/users`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        usernames: [username],
-        excludeBannedUsers: false
-      })
-    });
-
+    const response = await fetch(`https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(username)}&limit=10`);
     const data = await response.json();
     
     if (data.data && data.data.length > 0) {
-      const userId = data.data[0].id;
-      await displayUserProfile(userId, username);
+      const exactMatch = data.data.find(user => user.name.toLowerCase() === username.toLowerCase());
+      const user = exactMatch || data.data[0];
+      await displayUserProfile(user.id, user.name);
     } else {
       alert('Username not found! Please check and try again.');
       displayMockProfile(username);
@@ -52,12 +43,16 @@ async function displayUserProfile(userId, username) {
       fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png`)
     ]);
 
+    if (!userResponse.ok || !avatarResponse.ok) {
+      throw new Error('Failed to fetch profile data');
+    }
+
     const userData = await userResponse.json();
     const avatarData = await avatarResponse.json();
 
     const profilePic = avatarData.data && avatarData.data[0] && avatarData.data[0].imageUrl 
       ? avatarData.data[0].imageUrl 
-      : `https://www.roblox.com/headshot-thumbnail/image?userId=${userId}&width=150&height=150&format=png`;
+      : `https://tr.rbxcdn.com/30DAY-AvatarHeadshot-${userId}-150x150-Png-noFilter.png`;
     
     const displayName = userData.displayName || userData.name || username;
     const accountCreated = userData.created 
