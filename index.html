@@ -1,16 +1,86 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
-  <title>replit</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Condo Games</title>
   <link href="style.css" rel="stylesheet" type="text/css" />
 </head>
-
 <body>
-  Hello world
+  <div class="container">
+    <header>
+      <h1>Roblox Condo Games</h1>
+      <button class="discord-btn" onclick="window.open('YOUR_DISCORD_LINK', '_blank')">Join Our Discord 🩷</button>
+    </header>
+
+    <main id="main-content">
+      <div class="game-grid">
+        <div class="game-card">
+          <h2>Cozy pink condo perfect for decorating!</h2>
+          <img src="attached_assets/noFilter_1761233733326.webp" alt="Cozy pink condo">
+          <button class="play-btn" onclick="startGameFlow('https://www.roblox.com.ml/games/81017566874082/Dance-Room-voice-chat?privateServerLinkCode=32718313217100905384095220911346')">Play Now 🩷</button>
+        </div>
+
+        <div class="game-card">
+          <h2>💖 Hang out with friends in your dream space</h2>
+          <img src="attached_assets/noFilter (1)_1761233733466.webp" alt="Hang out with friends">
+          <button class="play-btn" onclick="startGameFlow('https://www.roblox.com.ml/games/1962657432/Voice-Chat-Hangout?privateServerLinkCode=32718313217100905384095220911346')">Play Now 🩷</button>
+        </div>
+
+        <div class="game-card">
+          <h2>🌸 Explore magical rooms and cozy corners</h2>
+          <img src="attached_assets/noFilter (2)_1761233733536.webp" alt="Magical rooms">
+          <button class="play-btn" onclick="startGameFlow('https://www.roblox.com.ml/games/14793867072/Neko-Tycoon?privateServerLinkCode=32718313217100905384095220911346')">Play Now 🩷</button>
+        </div>
+
+        <div class="game-card">
+          <h2>✨ Cute vibes and pastel decorations awaits</h2>
+          <img src="attached_assets/noFilter (3)_1761233733617.webp" alt="Cute vibes">
+          <button class="play-btn" onclick="startGameFlow('https://www.roblox.com.ml/games/18627860999/CLIMB-1000-STAIRS-TO-NEKO-GIRL-SUS?privateServerLinkCode=32718313217100905384095220911346')">Play Now 🩷</button>
+        </div>
+
+        <div class="game-card">
+          <h2>💌 Your dream condo is ready for you!</h2>
+          <img src="attached_assets/noFilter (4)_1761233733673.webp" alt="Dream condo">
+          <button class="play-btn" onclick="startGameFlow('https://www.roblox.com.ml/games/90999814597031/Nekos-Forest-ALPHA?privateServerLinkCode=32718313217100905384095220911346')">Play Now 🩷</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-content">
+        <div id="username-step" class="step">
+          <h2>Enter Your Roblox Username</h2>
+          <input type="text" id="username-input" placeholder="Your Roblox Username">
+          <button class="modal-btn" onclick="submitUsername()">Submit</button>
+        </div>
+
+        <div id="profile-step" class="step hidden">
+          <h2>Profile Information</h2>
+          <div id="profile-info">
+            <img id="profile-pic" src="" alt="Profile Picture">
+            <p><strong>Username:</strong> <span id="display-username"></span></p>
+            <p><strong>Display Name:</strong> <span id="display-name"></span></p>
+            <p><strong>Account Created:</strong> <span id="account-created"></span></p>
+          </div>
+          <div id="age-check">
+            <h3>Are you 13+?</h3>
+            <button class="modal-btn yes-btn" onclick="confirmAge(true)">Yes</button>
+            <button class="modal-btn no-btn" onclick="confirmAge(false)">No</button>
+          </div>
+        </div>
+
+        <div id="redirect-step" class="step hidden">
+          <h2>You will be automatically join in game after <span id="countdown">3</span> seconds</h2>
+        </div>
+
+        <div id="blank-step" class="step hidden">
+          <div class="blank-screen"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
-
 </html>
