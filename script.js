@@ -18,81 +18,89 @@ async function submitUsername() {
     return;
   }
 
+  const button = event.target;
+  button.disabled = true;
+  button.textContent = 'Loading...';
+
   try {
-    const response = await fetch(`https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(username)}&limit=10`);
+    const jsonpUrl = `https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`;
+    const response = await fetch(jsonpUrl);
+    
+    if (!response.ok) {
+      throw new Error('User not found');
+    }
+    
     const data = await response.json();
     
-    if (data.data && data.data.length > 0) {
-      const exactMatch = data.data.find(user => user.name.toLowerCase() === username.toLowerCase());
-      const user = exactMatch || data.data[0];
-      await displayUserProfile(user.id, user.name);
+    if (data && data.Id) {
+      displayUserProfile(data.Id, data.Username || username);
     } else {
       alert('Username not found! Please check and try again.');
-      displayMockProfile(username);
+      button.disabled = false;
+      button.textContent = 'Submit';
     }
   } catch (error) {
-    console.error('Error fetching username:', error);
-    displayMockProfile(username);
+    console.error('Error:', error);
+    alert('Could not find username. Please try again.');
+    button.disabled = false;
+    button.textContent = 'Submit';
   }
 }
 
-async function displayUserProfile(userId, username) {
-  try {
-    const [userResponse, avatarResponse] = await Promise.all([
-      fetch(`https://users.roproxy.com/v1/users/${userId}`),
-      fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png`)
-    ]);
-
-    if (!userResponse.ok || !avatarResponse.ok) {
-      throw new Error('Failed to fetch profile data');
+function displayUserProfile(userId, username) {
+  const profilePicUrl = `https://www.roblox.com/headshot-thumbnail/image?userId=${userId}&width=150&height=150&format=png`;
+  const profilePicCdn = `https://tr.rbxcdn.com/30DAY-AvatarHeadshot-${userId}-150x150-Png-noFilter.png`;
+  
+  const img = document.getElementById('profile-pic');
+  img.src = profilePicUrl;
+  
+  let attempts = 0;
+  img.onerror = function() {
+    attempts++;
+    if (attempts === 1) {
+      this.src = profilePicCdn;
+    } else if (attempts === 2) {
+      this.src = `https://www.roblox.com/bust-thumbnail/image?userId=${userId}&width=150&height=150&format=png`;
+    } else {
+      this.src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(username.charAt(0).toUpperCase());
     }
+  };
+  
+  fetchUserDetails(userId, username);
+  
+  document.getElementById('username-step').classList.add('hidden');
+  document.getElementById('profile-step').classList.remove('hidden');
+}
 
-    const userData = await userResponse.json();
-    const avatarData = await avatarResponse.json();
-
-    const profilePic = avatarData.data && avatarData.data[0] && avatarData.data[0].imageUrl 
-      ? avatarData.data[0].imageUrl 
-      : `https://tr.rbxcdn.com/30DAY-AvatarHeadshot-${userId}-150x150-Png-noFilter.png`;
-    
-    const displayName = userData.displayName || userData.name || username;
-    const accountCreated = userData.created 
-      ? new Date(userData.created).toLocaleDateString('en-US', { 
+async function fetchUserDetails(userId, username) {
+  try {
+    const response = await fetch(`https://users.roblox.com/v1/users/${userId}`);
+    if (response.ok) {
+      const userData = await response.json();
+      document.getElementById('display-username').textContent = userData.name || username;
+      document.getElementById('display-name').textContent = userData.displayName || userData.name || username;
+      
+      if (userData.created) {
+        const accountCreated = new Date(userData.created).toLocaleDateString('en-US', { 
           year: 'numeric', 
           month: 'long', 
           day: 'numeric' 
-        })
-      : 'Unknown';
-
-    document.getElementById('profile-pic').src = profilePic;
-    document.getElementById('profile-pic').onerror = function() {
-      this.src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(username.charAt(0).toUpperCase());
-    };
-    
-    document.getElementById('display-username').textContent = userData.name || username;
-    document.getElementById('display-name').textContent = displayName;
-    document.getElementById('account-created').textContent = accountCreated;
-
-    document.getElementById('username-step').classList.add('hidden');
-    document.getElementById('profile-step').classList.remove('hidden');
+        });
+        document.getElementById('account-created').textContent = accountCreated;
+      }
+    } else {
+      setDefaultUserInfo(username);
+    }
   } catch (error) {
-    console.error('Error displaying profile:', error);
-    displayMockProfile(username);
+    console.error('Could not fetch detailed user info:', error);
+    setDefaultUserInfo(username);
   }
 }
 
-function displayMockProfile(username) {
-  const firstLetter = username.charAt(0).toUpperCase();
-  document.getElementById('profile-pic').src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(firstLetter);
+function setDefaultUserInfo(username) {
   document.getElementById('display-username').textContent = username;
   document.getElementById('display-name').textContent = username;
-  document.getElementById('account-created').textContent = new Date().toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
-  });
-
-  document.getElementById('username-step').classList.add('hidden');
-  document.getElementById('profile-step').classList.remove('hidden');
+  document.getElementById('account-created').textContent = 'Unknown';
 }
 
 function confirmAge(isAbove13) {
