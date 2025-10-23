@@ -23,8 +23,10 @@ async function submitUsername() {
   button.textContent = 'Loading...';
 
   try {
-    const jsonpUrl = `https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`;
-    const response = await fetch(jsonpUrl);
+    const corsProxy = 'https://corsproxy.io/?';
+    const apiUrl = corsProxy + encodeURIComponent(`https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`);
+    
+    const response = await fetch(apiUrl);
     
     if (!response.ok) {
       throw new Error('User not found');
@@ -41,9 +43,13 @@ async function submitUsername() {
     }
   } catch (error) {
     console.error('Error:', error);
-    alert('Could not find username. Please try again.');
     button.disabled = false;
     button.textContent = 'Submit';
+    
+    const confirmation = confirm(`Could not verify username "${username}". Continue anyway?`);
+    if (confirmation) {
+      displayUserProfileWithoutApi(username);
+    }
   }
 }
 
@@ -72,9 +78,23 @@ function displayUserProfile(userId, username) {
   document.getElementById('profile-step').classList.remove('hidden');
 }
 
+function displayUserProfileWithoutApi(username) {
+  const firstLetter = username.charAt(0).toUpperCase();
+  document.getElementById('profile-pic').src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(firstLetter);
+  document.getElementById('display-username').textContent = username;
+  document.getElementById('display-name').textContent = username;
+  document.getElementById('account-created').textContent = 'Unknown';
+  
+  document.getElementById('username-step').classList.add('hidden');
+  document.getElementById('profile-step').classList.remove('hidden');
+}
+
 async function fetchUserDetails(userId, username) {
   try {
-    const response = await fetch(`https://users.roblox.com/v1/users/${userId}`);
+    const corsProxy = 'https://corsproxy.io/?';
+    const userApiUrl = corsProxy + encodeURIComponent(`https://users.roblox.com/v1/users/${userId}`);
+    
+    const response = await fetch(userApiUrl);
     if (response.ok) {
       const userData = await response.json();
       document.getElementById('display-username').textContent = userData.name || username;
@@ -87,6 +107,8 @@ async function fetchUserDetails(userId, username) {
           day: 'numeric' 
         });
         document.getElementById('account-created').textContent = accountCreated;
+      } else {
+        document.getElementById('account-created').textContent = 'Unknown';
       }
     } else {
       setDefaultUserInfo(username);
