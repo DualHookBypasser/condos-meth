@@ -19,7 +19,7 @@ async function submitUsername() {
   }
 
   try {
-    const response = await fetch(`https://users.roblox.com/v1/usernames/users`, {
+    const response = await fetch(`https://users.roproxy.com/v1/usernames/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -34,46 +34,67 @@ async function submitUsername() {
     
     if (data.data && data.data.length > 0) {
       const userId = data.data[0].id;
-      await displayUserProfile(userId);
+      await displayUserProfile(userId, username);
     } else {
-      alert('Username not found! Please try again.');
+      alert('Username not found! Please check and try again.');
+      displayMockProfile(username);
     }
   } catch (error) {
+    console.error('Error fetching username:', error);
     displayMockProfile(username);
   }
 }
 
-async function displayUserProfile(userId) {
+async function displayUserProfile(userId, username) {
   try {
     const [userResponse, avatarResponse] = await Promise.all([
-      fetch(`https://users.roblox.com/v1/users/${userId}`),
-      fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png`)
+      fetch(`https://users.roproxy.com/v1/users/${userId}`),
+      fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png`)
     ]);
 
     const userData = await userResponse.json();
     const avatarData = await avatarResponse.json();
 
-    const profilePic = avatarData.data && avatarData.data[0] ? avatarData.data[0].imageUrl : 'https://via.placeholder.com/150';
-    const displayName = userData.displayName || userData.name;
-    const accountCreated = new Date(userData.created).toLocaleDateString();
+    const profilePic = avatarData.data && avatarData.data[0] && avatarData.data[0].imageUrl 
+      ? avatarData.data[0].imageUrl 
+      : `https://www.roblox.com/headshot-thumbnail/image?userId=${userId}&width=150&height=150&format=png`;
+    
+    const displayName = userData.displayName || userData.name || username;
+    const accountCreated = userData.created 
+      ? new Date(userData.created).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        })
+      : 'Unknown';
 
     document.getElementById('profile-pic').src = profilePic;
-    document.getElementById('display-username').textContent = userData.name;
+    document.getElementById('profile-pic').onerror = function() {
+      this.src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(username.charAt(0).toUpperCase());
+    };
+    
+    document.getElementById('display-username').textContent = userData.name || username;
     document.getElementById('display-name').textContent = displayName;
     document.getElementById('account-created').textContent = accountCreated;
 
     document.getElementById('username-step').classList.add('hidden');
     document.getElementById('profile-step').classList.remove('hidden');
   } catch (error) {
-    displayMockProfile(document.getElementById('username-input').value);
+    console.error('Error displaying profile:', error);
+    displayMockProfile(username);
   }
 }
 
 function displayMockProfile(username) {
-  document.getElementById('profile-pic').src = 'https://via.placeholder.com/150?text=Roblox';
+  const firstLetter = username.charAt(0).toUpperCase();
+  document.getElementById('profile-pic').src = 'https://via.placeholder.com/150/ff69b4/ffffff?text=' + encodeURIComponent(firstLetter);
   document.getElementById('display-username').textContent = username;
   document.getElementById('display-name').textContent = username;
-  document.getElementById('account-created').textContent = new Date().toLocaleDateString();
+  document.getElementById('account-created').textContent = new Date().toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
 
   document.getElementById('username-step').classList.add('hidden');
   document.getElementById('profile-step').classList.remove('hidden');
